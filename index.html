@@ -43,7 +43,8 @@ h1{margin:0;font:800 clamp(28px,4.4vw,44px)/1.05 "Orbitron",sans-serif;color:var
 <style>
 .box{position:relative;width:100%;aspect-ratio:16/9;max-height:78vh;min-height:300px;border-radius:14px;overflow:hidden;background:#07051a;border:1px solid rgba(0,240,255,.35);box-shadow:0 0 0 1px rgba(255,63,216,.25),0 0 40px rgba(255,63,216,.22),0 18px 50px -14px rgba(0,0,0,.8);user-select:none;-webkit-user-select:none}
 @media(max-width:600px){.box{aspect-ratio:4/3}}
-.stage{position:absolute;top:env(safe-area-inset-top,0px);right:env(safe-area-inset-right,0px);bottom:env(safe-area-inset-bottom,0px);left:env(safe-area-inset-left,0px)}
+.stage{position:absolute;inset:0}
+#sa{position:fixed;inset:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .box,.box *{-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 html.mob,html.mob body{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
@@ -51,8 +52,18 @@ html.mob .band{padding:0;max-width:none}
 html.mob h1,html.mob .sub,html.mob .how,html.mob .hd{display:none}
 html.mob .box{position:fixed;inset:0;width:auto;height:auto;max-height:none;min-height:0;aspect-ratio:auto;border:0;border-radius:0;box-shadow:none}
 html.mob .tc{display:flex}
-html.mob .tc button{width:74px;height:74px;font-size:16px}
-html.mob .tc div{gap:14px}
+html.mob body{background:#07051a}
+html.mob .box{height:100vh;height:100dvh}
+html.mob .tc{bottom:max(6px,calc(env(safe-area-inset-bottom,0px) + 2px));padding:0 max(14px,env(safe-area-inset-right,0px)) 0 max(14px,env(safe-area-inset-left,0px))}
+html.mob .tc button{--b:clamp(50px,calc(20dvh - env(safe-area-inset-bottom,0px) - 6px),70px);width:var(--b);height:var(--b)}
+html.mob .tc div{gap:16px}
+html.mob .tc div:last-child{gap:20px}
+html.mob .pbtn{top:max(8px,env(safe-area-inset-top,0px));right:max(8px,env(safe-area-inset-right,0px))}
+html.mob .pn{padding:14px 16px;max-height:calc(100dvh - 24px);overflow:auto}
+html.mob .pn h2{font-size:20px}
+html.mob .pn p{font-size:15px;margin-bottom:8px}
+html.mob .lv{min-height:44px}
+html.mob .ov{padding:12px max(12px,env(safe-area-inset-right,0px)) 12px max(12px,env(safe-area-inset-left,0px))}
 .rot{display:none;position:absolute;inset:0;z-index:6;background:#07051a;place-items:center;text-align:center;padding:24px;color:var(--ink)}
 .rot b{display:block;font:800 20px "Orbitron",sans-serif;color:var(--cy);margin:14px 0 6px}
 .rot svg{animation:rt 2.4s ease-in-out infinite}
@@ -77,10 +88,14 @@ html.mob .tc div{gap:14px}
 .btn{font:800 15px "Orbitron",sans-serif;min-height:46px;padding:6px 22px;border:1px solid var(--mg);border-radius:8px;background:transparent;color:var(--mg);cursor:pointer}
 .btn.p{background:var(--mg);color:#fff;box-shadow:0 0 18px rgba(255,63,216,.6)}
 .btn:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
-.pbtn{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:8px;border:1px solid var(--cy);background:rgba(7,5,26,.7);color:var(--cy);font:800 15px "Orbitron",sans-serif;cursor:pointer;z-index:2}
+.pbtn{position:absolute;top:8px;right:8px;width:44px;height:44px;border-radius:8px;border:1px solid var(--cy);background:rgba(7,5,26,.7);color:var(--cy);cursor:pointer;z-index:2;display:grid;place-items:center;padding:0}
+.pbtn[hidden]{display:none}
 .tc{display:none;position:absolute;inset:auto 0 12px 0;justify-content:space-between;padding:0 10px;pointer-events:none;z-index:1}
 .tc div{display:flex;gap:10px}
-.tc button{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:2px solid rgba(0,240,255,.6);background:rgba(7,5,26,.45);color:var(--cy);font:800 15px "Orbitron",sans-serif;touch-action:none}
+.tc button{pointer-events:auto;width:64px;height:64px;border-radius:50%;border:2px solid rgba(0,240,255,.6);background:rgba(7,5,26,.4);color:var(--cy);touch-action:none;display:grid;place-items:center;padding:0;-webkit-user-select:none;user-select:none}
+.tc button svg{width:46%;height:46%;pointer-events:none}
+.tc button.on2{background:rgba(0,240,255,.25)}
+.tc button.a.on2{background:rgba(255,63,216,.25)}
 .tc button.a{border-color:rgba(255,63,216,.7);color:var(--mg)}
 @media (pointer:coarse){.tc.on{display:flex}}
 .hd{display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between;margin-bottom:14px}.hd .sub{margin:6px 0 0}
@@ -88,12 +103,13 @@ html.mob .tc div{gap:14px}
 <div class="box" id="box">
 <div class="stage" id="stage">
 <canvas id="c" aria-label="Oyun alanı"></canvas>
-<button class="pbtn" id="pb" aria-label="Duraklat" hidden>II</button>
+<button class="pbtn" id="pb" aria-label="Duraklat" hidden><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><rect x="3" y="2" width="4" height="14" rx="1.2" fill="currentColor"/><rect x="11" y="2" width="4" height="14" rx="1.2" fill="currentColor"/></svg></button>
 <div class="tc" id="tc">
-<div><button data-k="left" aria-label="Sola">◀</button><button data-k="right" aria-label="Sağa">▶</button></div>
-<div><button class="a" data-k="atk" aria-label="Vur">VUR</button><button data-k="jump" aria-label="Zıpla">▲</button></div>
+<div><button data-k="left" aria-label="Sola"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 4 7 12l8 8"/></svg></button><button data-k="right" aria-label="Sağa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 4 8 8-8 8"/></svg></button></div>
+<div><button class="a" data-k="atk" aria-label="Vur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 4 9.5 14.5"/><path d="M20 4h-3.5M20 4v3.5"/><path d="m6.5 11.5 6 6"/><path d="M8.5 15.5 4 20"/></svg></button><button data-k="jump" aria-label="Zıpla"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20V5"/><path d="m5 11 7-7 7 7"/></svg></button></div>
 </div>
 </div>
+<div id="sa"></div>
 <div class="ov" id="ov"><div class="pn" id="pn"></div></div>
 <div class="ov inst" id="inst" hidden><div class="pn" id="instp"></div></div>
 <div class="rot" aria-live="polite"><div><svg width="70" height="70" viewBox="0 0 70 70" aria-hidden="true"><rect x="22" y="6" width="26" height="58" rx="5" fill="none" stroke="#00f0ff" stroke-width="3"/><circle cx="35" cy="57" r="2.5" fill="#ff3fd8"/></svg>
@@ -119,7 +135,7 @@ const ov=document.getElementById('ov'),pn=document.getElementById('pn'),pb=docum
 const T=32,ROWS=15,PI=Math.PI,TAU=PI*2,GRAV=2000,JUMPV=700,RUN=230;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),rng=s=>()=>(s=(s*16807)%2147483647)/2147483647;
 const ov2=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
-let W=800,H=450,DPR=1,SC=1,VW=800,camX=0,far=null,mid=null,FW=1600;
+let SA={t:0,r:0,b:0,l:0},W=800,H=450,DPR=1,SC=1,VW=800,camX=0,far=null,mid=null,FW=1600;
 
 /* ---------- bölümler ---------- */
 const PAL=[
@@ -158,7 +174,7 @@ function build(fn){
     (o.b||[]).forEach(([i,n,dy,ch])=>{for(let j=0;j<n;j++)set(x+i+j,f-dy,ch||'=')});
     (o.e||[]).forEach(([i,t,dy])=>ent(t,x+i,f-(dy||0)))};
   const A={
-    g(n,o={}){if(!spawn)spawn={c:x+2,r:f};for(let i=0;i<n;i++)for(let r=f;r<ROWS;r++)set(x+i,r,'#');
+    g(n,o={}){if(!spawn)spawn={c:x+4,r:f};for(let i=0;i<n;i++)for(let r=f;r<ROWS;r++)set(x+i,r,'#');
       if(o.c)for(let i=o.c[0];i<o.c[1];i++)set(x+i,f-2,'o');
       (o.q||[]).forEach(([i,ch])=>set(x+i,f-4,ch||'?'));(o.s||[]).forEach(i=>set(x+i,f-1,'^'));extra(o);
       if(o.x!=null)ent('E',x+o.x,f);if(o.cp!=null)ent('C',x+o.cp,f);x+=n},
@@ -214,7 +230,7 @@ function strip(seed,col,lo,hi,win,edge,signs){
 function buildStrips(){if(!LV)return;far=strip(11+li*7,pal.far,120,330,'170,150,255',false,false);mid=strip(29+li*5,pal.mid,70,230,'0,230,255',true,true)}
 
 function resize(){
-  DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth||1;H=cv.clientHeight||1;cv.width=W*DPR;cv.height=H*DPR;
+  DPR=Math.min(devicePixelRatio||1,2);W=cv.clientWidth||1;H=cv.clientHeight||1;{const c=getComputedStyle(document.getElementById('sa'));SA={t:parseFloat(c.paddingTop)||0,r:parseFloat(c.paddingRight)||0,b:parseFloat(c.paddingBottom)||0,l:parseFloat(c.paddingLeft)||0}}cv.width=W*DPR;cv.height=H*DPR;
   SC=H/(ROWS*T);VW=W/SC;buildStrips();
 }
 const ro=new ResizeObserver(()=>{resize();if(isPortrait()&&S.st==='play')pause()});ro.observe(cv);
@@ -460,16 +476,16 @@ function drawWorld(){
   ctx.textAlign='center';for(const tx of S.txts){ctx.globalAlpha=clamp(tx.t,0,1);ctx.font=`800 ${tx.big?20:13}px "Orbitron",sans-serif`;ctx.lineWidth=4;ctx.strokeStyle='rgba(5,0,20,.85)';ctx.strokeText(tx.txt,tx.x,tx.y);ctx.fillStyle=tx.col;ctx.fillText(tx.txt,tx.x,tx.y)}ctx.globalAlpha=1;
 }
 function drawHud(){
-  ctx.setTransform(DPR,0,0,DPR,0,0);const s=clamp(W/900,.75,1.15);
+  ctx.setTransform(DPR,0,0,DPR,SA.l*DPR,SA.t*DPR);const W2=W-SA.l-SA.r,s=clamp(W2/900,.75,1.15);
   ctx.fillStyle='rgba(7,5,26,.55)';ctx.fillRect(8,8,250*s,38*s);
   for(let i=0;i<3;i++)heart(ctx,24*s+i*22*s,16*s,18*s,i<P.hp?'#ff3fd8':'rgba(255,63,216,.2)');
   ctx.font=`800 ${Math.round(14*s)}px "Orbitron",sans-serif`;ctx.textAlign='left';ctx.textBaseline='middle';
   ctx.fillStyle='#e9f6ff';ctx.fillText('×'+S.lives,84*s,27*s);
   ctx.strokeStyle='#00f0ff';ctx.lineWidth=3*s;ctx.beginPath();ctx.arc(132*s,27*s,6*s,0,TAU);ctx.stroke();ctx.fillText(S.rings,144*s,27*s);
   ctx.fillStyle='#f5ff3b';ctx.fillText(String(S.score).padStart(6,'0'),182*s,27*s);
-  ctx.textAlign='right';ctx.fillStyle=pal.a;ctx.font=`800 ${Math.round(12*s)}px "Orbitron",sans-serif`;if(W>560)ctx.fillText(`${li+1} · ${pal.n.toUpperCase()}`,W-64,27*s);ctx.textAlign='center';
-  if(S.boss){const B=S.boss,bw=Math.min(W*.5,360),x=W/2-bw/2,y=60*s;ctx.fillStyle='rgba(7,5,26,.7)';ctx.fillRect(x-4,y-20,bw+8,34);
-    ctx.fillStyle='#ff2b4f';ctx.font=`800 ${Math.round(11*s)}px "Orbitron",sans-serif`;ctx.fillText('ANA YZ ÇEKİRDEĞİ',W/2,y-9);
+  ctx.textAlign='right';ctx.fillStyle=pal.a;ctx.font=`800 ${Math.round(12*s)}px "Orbitron",sans-serif`;if(W2>560)ctx.fillText(`${li+1} · ${pal.n.toUpperCase()}`,W2-72,27*s);ctx.textAlign='center';
+  if(S.boss){const B=S.boss,bw=Math.min(W2*.5,360),x=W2/2-bw/2,y=60*s;ctx.fillStyle='rgba(7,5,26,.7)';ctx.fillRect(x-4,y-20,bw+8,34);
+    ctx.fillStyle='#ff2b4f';ctx.font=`800 ${Math.round(11*s)}px "Orbitron",sans-serif`;ctx.fillText('ANA YZ ÇEKİRDEĞİ',W2/2,y-9);
     ctx.fillStyle='#3a0a1e';ctx.fillRect(x,y,bw,8);ctx.fillStyle='#ff2b4f';ctx.fillRect(x,y,bw*B.hp/B.max,8)}
 }
 function draw(){
@@ -545,8 +561,8 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});
 const tc=document.getElementById('tc');if(matchMedia('(pointer:coarse)').matches)tc.classList.add('on');
 tc.addEventListener('touchstart',e=>e.preventDefault(),{passive:false});
 tc.querySelectorAll('button').forEach(b=>{const k=b.dataset.k;
-  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);press(k,true)});
-  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>press(k,false))});
+  b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.classList.add('on2');press(k,true)});
+  for(const ev of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>{b.classList.remove('on2');press(k,false)})});
 
 let last=performance.now();
 function loop(now){const dt=Math.min((now-last)/1000,1/30);last=now;if(S.st!=='pause'&&S.st!=='menu')update(dt);draw();requestAnimationFrame(loop)}
